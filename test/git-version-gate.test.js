@@ -95,10 +95,11 @@ test('暂存完成后发生错误时安全撤销本次新增记录', t => {
   fs.writeFileSync(path.join(root, 'a'), 'first');
   git('add', 'a');
   const token = gate.prepare(root, 'records').fingerprint;
+  const recordDirectory = path.join(fs.realpathSync.native(root), 'records') + path.sep;
   const read = fs.readFileSync;
   let count = 0;
   fs.readFileSync = function (file, ...args) {
-    if (typeof file === 'string' && file.startsWith(path.join(root, 'records')) && file.endsWith('.json')) {
+    if (typeof file === 'string' && file.startsWith(recordDirectory) && file.endsWith('.json')) {
       count += 1;
       if (count === 2) throw new Error('模拟暂存后读取失败');
     }
