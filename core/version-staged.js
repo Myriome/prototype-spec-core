@@ -7,6 +7,7 @@ const path = require('node:path');
 const { loadWorkspace, segments } = require('./workspace');
 const { readSpecification } = require('./specification');
 const { compareSnapshots } = require('./version-history');
+const { requireRepositoryRoot } = require('./git-version-gate');
 
 function git(repo, args, optional = false) {
   const result = spawnSync('git', args, { cwd: repo, maxBuffer: 64 * 1024 * 1024 });
@@ -89,9 +90,8 @@ async function readSnapshot(repo, files) {
   }
 }
 
-async function inspectStagedVersions(repo, target) {
-  const root = git(repo, ['rev-parse', '--show-toplevel']).toString('utf8').trim();
-  if (path.resolve(root) !== path.resolve(repo)) throw new Error('请在 Git 仓库根目录执行');
+async function inspectStagedVersions(directory, target) {
+  const repo = requireRepositoryRoot(directory);
   const head = target ? target.head : git(repo, ['rev-parse', '--verify', 'HEAD'], true)?.toString('utf8').trim() ?? null;
   const tree = target ? target.tree : git(repo, ['write-tree']).toString('utf8').trim();
   const staged = entries(repo, tree);

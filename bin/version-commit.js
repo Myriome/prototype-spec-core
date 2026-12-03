@@ -25,10 +25,8 @@ function changeTable(changes, date) {
   return rows.length > 2 ? rows.join('\n') : '规格正文和交互标注无变化，核对关联文件的变更说明。';
 }
 
-function installHook(root, recordPath) {
-  if (path.resolve(git(root, ['rev-parse', '--show-toplevel']).trim()) !== root) {
-    throw new Error('请指定 Git 仓库根目录');
-  }
+function installHook(repo, recordPath) {
+  const root = gate.requireRepositoryRoot(repo);
   const parent = path.resolve(root, git(root, ['rev-parse', '--git-path', 'hooks']).trim());
   if (!fs.existsSync(parent)) fs.mkdirSync(parent, { recursive: true });
   const hook = path.join(parent, 'pre-commit');

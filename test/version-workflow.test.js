@@ -13,12 +13,16 @@ const gate = require('../core/git-version-gate');
 test('暂存规格形成版本并累计对比基线，确认记录与两次真实提交对应', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'version-flow-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const alternateRoot = process.platform === 'win32'
+    ? root.replace(/^[A-Z](?=:)/iu, drive => drive === drive.toUpperCase() ? drive.toLowerCase() : drive.toUpperCase())
+    : root;
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
   git('init', '-q');
   git('config', 'user.name', 'test');
   git('config', 'user.email', 'test@example.invalid');
   fs.mkdirSync(path.join(root, 'pages'));
   fs.mkdirSync(path.join(root, 'specs'));
+  assert.throws(() => gate.prepare(path.join(root, 'pages'), '.versions'), /仓库根目录/u);
   fs.writeFileSync(path.join(root, 'prototype.json'), JSON.stringify({
     schemaVersion: 1, title: '样本',
     pages: [{ id: 'one', title: '登记', entry: 'pages/one.html', spec: 'specs/one.md' }]
@@ -29,8 +33,8 @@ test('暂存规格形成版本并累计对比基线，确认记录与两次真�
   git('add', '.');
   let analysis = await inspectStagedVersions(root);
   let history = buildHistories({}, analysis, 'new', { 'specs/one.md': { id: 'v1', title: '登记' } });
-  const first = gate.prepare(root, '.versions');
-  gate.confirm(root, '.versions', first.fingerprint, 'new', '建立首版', history);
+  const first = gate.prepare(alternateRoot, '.versions');
+  gate.confirm(alternateRoot, '.versions', first.fingerprint, 'new', '建立首版', history);
   gate.verify(root, '.versions');
   git('commit', '-qm', 'first');
   assert.equal(previousHistories(root, '.versions')['specs/one.md'].versions[0].id, 'v1');
@@ -50,11 +54,12 @@ test('暂存规格形成版本并累计对比基线，确认记录与两次真�
   assert.equal(previousHistories(root, '.versions')['specs/one.md'].versions[0].snapshot.annotations[0].expected, '显示完成');
   gate.verifyCommit(root, 'HEAD', '.versions');
   const cli = path.resolve(__dirname, '../bin/version-commit.js');
-  const run = (command, ...args) => execFileSync(process.execPath, [cli, command, root, ...args], {
+  const run = (command, ...args) => execFileSync(process.execPath, [cli, command, alternateRoot, ...args], {
     cwd: root, encoding: 'utf8', stdio: 'pipe'
   });
   assert.match(run('check-commit'), /通过/u);
   assert.match(run('install-hook'), /已安装/u);
+  assert.match(execFileSync(process.execPath, [cli, 'install-hook', root], { encoding: 'utf8' }), /已安装/u);
   const acceptedBase = git('rev-parse', 'HEAD');
   fs.writeFileSync(path.join(root, 'shared.js'), '未登记的公共代码');
   git('add', 'shared.js');

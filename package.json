@@ -1,6 +1,6 @@
 {
   "name": "prototype-spec-core",
-  "version": "8.1.0",
+  "version": "8.1.1",
   "private": true,
   "description": "原型规格核心 · 本地预览、规格与交互标注",
   "bin": {
@@ -46,6 +46,7 @@
     "prototype.schema.json",
     "CHANGELOG.md",
     "docs/workspace-guide.md",
+    "docs/assets/review-demo.png",
     "docs/design-systems/ant-design/DESIGN.md",
     "docs/module-delivery.md",
     "docs/version-commit.md",

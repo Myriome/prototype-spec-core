@@ -15,14 +15,18 @@ function git(repo, args, optional = false) {
   return result.stdout;
 }
 
+function requireRepositoryRoot(repo) {
+  const root = fs.realpathSync.native(git(repo, ['rev-parse', '--show-toplevel']).trim());
+  if (fs.realpathSync.native(repo) !== root) throw new Error('请在 Git 仓库根目录操作');
+  return root;
+}
+
 function validatePath(repo, recordPath) {
   if (typeof recordPath !== 'string' || !recordPath || path.posix.isAbsolute(recordPath) ||
       recordPath.includes('\\') || recordPath.split('/').some(part => !part || part === '.' || part === '..')) {
     throw new Error('确认记录需要仓库内相对路径');
   }
-  const root = git(repo, ['rev-parse', '--show-toplevel']).trim();
-  if (path.resolve(repo) !== path.resolve(root)) throw new Error('请在 Git 仓库根目录操作');
-  return root;
+  return requireRepositoryRoot(repo);
 }
 
 function entry(repo, rev, filename) {
@@ -59,24 +63,24 @@ function snapshot(repo, recordDir, head, target) {
 }
 
 function prepare(repo, recordPath) {
-  validatePath(repo, recordPath);
-  const head = git(repo, ['rev-parse', '--verify', 'HEAD'], true)?.trim() || null;
-  const result = snapshot(repo, recordPath, head, 'index');
+  const root = validatePath(repo, recordPath);
+  const head = git(root, ['rev-parse', '--verify', 'HEAD'], true)?.trim() || null;
+  const result = snapshot(root, recordPath, head, 'index');
   result.diff = result.files.map(file =>
-    git(repo, ['diff', '--cached', '--no-ext-diff', '--no-color', '--', file.path])).join('');
+    git(root, ['diff', '--cached', '--no-ext-diff', '--no-color', '--', file.path])).join('');
   return result;
 }
 
 function confirm(repo, recordPath, reviewedToken, mode, comment, versions = {}) {
   const root = validatePath(repo, recordPath);
-  const lock = path.resolve(repo, git(repo, ['rev-parse', '--git-path', 'prototype-version-confirm.lock']).trim());
+  const lock = path.resolve(root, git(root, ['rev-parse', '--git-path', 'prototype-version-confirm.lock']).trim());
   let handle;
   try { handle = fs.openSync(lock, 'wx'); }
   catch (error) {
     if (error.code === 'EEXIST') throw new Error('版本确认正在进行，请稍后重试');
     throw error;
   }
-  try { return confirmLocked(repo, root, recordPath, reviewedToken, mode, comment, versions); }
+  try { return confirmLocked(root, recordPath, reviewedToken, mode, comment, versions); }
   finally { fs.closeSync(handle); fs.rmSync(lock, { force: true }); }
 }
 
@@ -135,7 +139,7 @@ function rollbackIndex(repo, relative, expectedBlob) {
   }
 }
 
-function confirmLocked(repo, root, recordPath, reviewedToken, mode, comment, versions) {
+function confirmLocked(repo, recordPath, reviewedToken, mode, comment, versions) {
   if (!['new', 'update', 'no-change'].includes(mode)) throw new Error('请选择新建、更新或无功能变化');
   if (typeof comment !== 'string' || !comment.trim()) throw new Error('请填写人工确认的版本说明');
   const prepared = prepare(repo, recordPath);
@@ -143,11 +147,11 @@ function confirmLocked(repo, root, recordPath, reviewedToken, mode, comment, ver
   if (changedPaths(repo, 'index').some(name => name.startsWith(recordPath + '/'))) {
     throw new Error('确认目录已有暂存修改，请先处理已有内容');
   }
-  checkLinks(root, recordPath);
+  checkLinks(repo, recordPath);
   if (prepare(repo, recordPath).fingerprint !== reviewedToken) throw new Error('暂存内容已变化，请重新确认');
-  const directory = path.join(root, ...recordPath.split('/'));
+  const directory = path.join(repo, ...recordPath.split('/'));
   fs.mkdirSync(directory, { recursive: true });
-  checkLinks(root, recordPath);
+  checkLinks(repo, recordPath);
   const filename = randomUUID() + '.json';
   const relative = recordPath + '/' + filename;
   const target = path.join(directory, filename);
@@ -162,7 +166,7 @@ function confirmLocked(repo, root, recordPath, reviewedToken, mode, comment, ver
   try {
     fs.writeFileSync(target, writtenBytes, { flag: 'wx' });
     created = true;
-    checkLinks(root, recordPath);
+    checkLinks(repo, recordPath);
     const currentBytes = fs.readFileSync(target);
     if (!currentBytes.equals(writtenBytes) ||
         changedPaths(repo, 'index').some(name => name.startsWith(recordPath + '/')) ||
@@ -170,7 +174,7 @@ function confirmLocked(repo, root, recordPath, reviewedToken, mode, comment, ver
       throw new Error('确认期间文件或暂存内容变化，请重新确认');
     }
     git(repo, ['update-index', '--add', '--cacheinfo', '100644', expectedBlob, relative]);
-    checkLinks(root, relative);
+    checkLinks(repo, relative);
     const staged = entry(repo, 'index', relative);
     const stagedBytes = git(repo, ['show', ':' + relative], true);
     if (staged?.mode !== '100644' || stagedBytes === null ||
@@ -227,25 +231,25 @@ function checkedRecord(repo, recordDir, head, target) {
 }
 
 function verify(repo, recordPath) {
-  validatePath(repo, recordPath);
-  const head = git(repo, ['rev-parse', '--verify', 'HEAD'], true)?.trim() || null;
-  const record = checkedRecord(repo, recordPath, head, 'index');
+  const root = validatePath(repo, recordPath);
+  const head = git(root, ['rev-parse', '--verify', 'HEAD'], true)?.trim() || null;
+  const record = checkedRecord(root, recordPath, head, 'index');
   let ticket;
-  try { ticket = JSON.parse(fs.readFileSync(ticketPath(repo), 'utf8')); }
+  try { ticket = JSON.parse(fs.readFileSync(ticketPath(root), 'utf8')); }
   catch { throw new Error('缺少本次人工确认票据，请重新确认'); }
-  if (ticket.index !== indexPath(repo) || ticket.head !== head || ticket.recordPath !== record.recordPath ||
-      ticket.blob !== entry(repo, 'index', record.recordPath)?.blob) {
+  if (ticket.index !== indexPath(root) || ticket.head !== head || ticket.recordPath !== record.recordPath ||
+      ticket.blob !== entry(root, 'index', record.recordPath)?.blob) {
     throw new Error('人工确认票据与当前暂存记录不一致，请重新确认');
   }
   return record;
 }
 
 function verifyCommit(repo, commit, recordPath) {
-  validatePath(repo, recordPath);
-  const id = git(repo, ['rev-parse', '--verify', commit + '^{commit}']).trim();
-  const parents = git(repo, ['rev-list', '--parents', '-n', '1', id]).trim().split(' ').slice(1);
+  const root = validatePath(repo, recordPath);
+  const id = git(root, ['rev-parse', '--verify', commit + '^{commit}']).trim();
+  const parents = git(root, ['rev-list', '--parents', '-n', '1', id]).trim().split(' ').slice(1);
   if (parents.length > 1) throw new Error('合并提交须逐个检查其来源提交');
-  return checkedRecord(repo, recordPath, parents[0] || null, id);
+  return checkedRecord(root, recordPath, parents[0] || null, id);
 }
 
-module.exports = { prepare, confirm, verify, verifyCommit };
+module.exports = { prepare, confirm, verify, verifyCommit, requireRepositoryRoot };
