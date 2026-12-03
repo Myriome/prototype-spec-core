@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "title": "原型规格示例",
+  "pages": [
+    {
+      "id": "tasks",
+      "title": "待办清单",
+      "entry": "pages/tasks/index.html",
+      "spec": "specs/tasks.md"
+    }
+  ]
+}

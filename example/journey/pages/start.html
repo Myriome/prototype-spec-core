@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>填写报名</title>
+<link rel="stylesheet" href="/_prototype/ui.css">
+<link rel="stylesheet" href="../assets/journey.css">
+<script defer src="/_prototype/drawer.js"></script>
+<script defer src="../assets/journey.js"></script>
+<main class="journey" data-step="start">
+  <header>
+    <h1>填写报名</h1>
+    <div data-prototype-tools></div>
+  </header>
+  <form>
+    <label for="name">演示姓名</label>
+    <input id="name" name="name" required maxlength="40" pattern=".*\S.*" data-interaction-id="enter-name">
+    <fieldset data-interaction-id="choose-attendance">
+      <legend>参加这次活动吗？</legend>
+      <label><input type="radio" name="attendance" value="yes" required> 参加</label>
+      <label><input type="radio" name="attendance" value="no"> 暂不参加</label>
+    </fieldset>
+    <button type="submit" data-interaction-id="review-registration">核对报名</button>
+  </form>
+</main>
+</html>

@@ -1,0 +1,49 @@
+body {
+  margin: 0;
+  background: #f2f8f6;
+  color: #172d28;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+.journey {
+  max-width: 34rem;
+  margin: clamp(1rem, 8vh, 5rem) auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  background: white;
+  border: 1px solid #ceded8;
+  border-radius: 1rem;
+}
+
+.journey header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.journey h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.journey label { display: block; }
+.journey input:not([type="radio"]) {
+  box-sizing: border-box;
+  width: min(100%, 20rem);
+  padding: .55rem;
+  border: 1px solid #64877c;
+  border-radius: .3rem;
+  font: inherit;
+}
+.journey fieldset { margin: 1rem 0; border: 1px solid #a9bbb5; }
+.journey dt { font-weight: 650; }
+.journey dd { margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.journey a { color: #125846; margin-right: .7rem; }
+.journey button:not(.prototype-spec-trigger) {
+  padding: .5rem 1rem;
+  border: 1px solid #165a4b;
+  border-radius: .35rem;
+  background: #165a4b;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.journey :focus-visible { outline: 3px solid #174d9d; outline-offset: 3px; }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>待办清单</title>
+  <link rel="stylesheet" href="/_prototype/ui.css">
+  <link rel="stylesheet" href="./tasks.css">
+  <script defer src="./tasks.js"></script>
+  <script defer src="/_prototype/drawer.js"></script>
+</head>
+<body>
+  <header class="shell topbar">
+    <a href="/">返回原型首页</a>
+    <div data-prototype-tools></div>
+  </header>
+  <main class="shell">
+    <h1>待办清单演示</h1>
+    <p class="demo-guide">这个示例演示如何核对原型。试着添加一条待办，再点「查看规格与标注」，看看添加按钮应该如何工作。</p>
+    <form novalidate>
+      <label for="task-title">待办名称</label>
+      <div class="entry">
+        <input id="task-title" name="title" autocomplete="off" maxlength="80" required
+               data-interaction-id="task-title" aria-describedby="task-status">
+        <button type="submit" data-interaction-id="add-task">添加</button>
+      </div>
+      <p id="task-status" role="status"></p>
+    </form>
+    <section aria-labelledby="task-list-title">
+      <h2 id="task-list-title">已添加的待办</h2>
+      <p id="task-empty">还没有待办。</p>
+      <ul id="tasks"></ul>
+    </section>
+  </main>
+</body>
+</html>

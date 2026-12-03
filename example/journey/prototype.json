@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "title": "活动报名演示",
+  "pages": [
+    { "id": "start", "title": "填写报名", "entry": "pages/start.html", "spec": "specs/start.md" },
+    { "id": "review", "title": "核对报名", "entry": "pages/review.html", "spec": "specs/review.md" },
+    { "id": "complete", "title": "报名结果", "entry": "pages/complete.html", "spec": "specs/complete.md" }
+  ]
+}

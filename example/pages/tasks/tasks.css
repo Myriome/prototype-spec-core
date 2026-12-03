@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f6f9f7;
+  color: #172e28;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.shell { width: min(100% - 2.4rem, 39rem); margin-inline: auto; }
+.topbar {
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ceded6;
+}
+.topbar a { color: #205d4f; text-underline-offset: .22em; }
+main { padding-top: clamp(2rem, 8vh, 5rem); }
+h1 { margin: 0 0 .6rem; font-size: clamp(2rem, 7vw, 3.5rem); letter-spacing: -.035em; }
+.demo-guide { max-width: 32rem; margin: 0 0 1.65rem; color: #38564d; }
+label { display: block; margin-bottom: .4rem; font-weight: 650; }
+.entry { display: flex; gap: .55rem; }
+input, .entry button { border-radius: .45rem; padding: .7rem .8rem; font: inherit; }
+input { min-width: 0; flex: 1; color: inherit; background: #fff; border: 1px solid #809e91; }
+input[aria-invalid="true"] { border-color: #aa3434; }
+.entry button { color: #fff; background: #146553; border: 1px solid #146553; cursor: pointer; }
+.entry button:hover { background: #104f42; }
+#task-status { min-height: 1.6em; margin-block: .45rem 1.2rem; }
+section[aria-labelledby="task-list-title"] { padding-top: 1rem; border-top: 1px solid #ceded6; }
+section h2 { margin: 0; font-size: 1.04rem; }
+#tasks { padding-left: 1.25rem; }
+#tasks li { padding: .32rem 0; overflow-wrap: anywhere; }

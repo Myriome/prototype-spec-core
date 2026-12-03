@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "title": "我的原型",
+  "pages": [
+    { "id": "start", "title": "开始", "entry": "pages/index.html", "spec": "specs/index.md" }
+  ]
+}

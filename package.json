@@ -1,0 +1,79 @@
+{
+  "name": "prototype-spec-core",
+  "version": "8.1.0",
+  "private": true,
+  "description": "原型规格核心 · 本地预览、规格与交互标注",
+  "bin": {
+    "prototype-spec": "bin/prototype.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin/prototype.js",
+    "bin/version-commit.js",
+    "core/assets.js",
+    "core/initialize.js",
+    "core/module-spec.js",
+    "core/module-delivery.js",
+    "core/version-history.js",
+    "core/version-staged.js",
+    "core/version-workflow.js",
+    "core/git-version-gate.js",
+    "core/page-html.js",
+    "core/server.js",
+    "core/specification.js",
+    "core/workspace.js",
+    "ui/drawer.js",
+    "ui/ui.css",
+    "example/prototype.json",
+    "example/pages/tasks/index.html",
+    "example/pages/tasks/tasks.css",
+    "example/pages/tasks/tasks.js",
+    "example/specs/tasks.md",
+    "example/starter/prototype.json",
+    "example/starter/pages/index.html",
+    "example/starter/specs/index.md",
+    "example/journey/prototype.json",
+    "example/journey/pages/start.html",
+    "example/journey/pages/review.html",
+    "example/journey/pages/complete.html",
+    "example/journey/assets/journey.css",
+    "example/journey/assets/journey.js",
+    "example/journey/specs/start.md",
+    "example/journey/specs/review.md",
+    "example/journey/specs/complete.md",
+    "prototype.schema.json",
+    "CHANGELOG.md",
+    "docs/workspace-guide.md",
+    "docs/design-systems/ant-design/DESIGN.md",
+    "docs/module-delivery.md",
+    "docs/version-commit.md",
+    "docs/upgrading.md",
+    "test/core.test.js",
+    "test/module-pages.test.js",
+    "test/module-web.test.js",
+    "test/module-delivery.test.js",
+    "test/version-history.test.js",
+    "test/version-staged.test.js",
+    "test/version-workflow.test.js",
+    "test/git-version-gate.test.js",
+    "test-support/module-fixture.js",
+    "npm-shrinkwrap.json"
+  ],
+  "scripts": {
+    "start": "node bin/prototype.js serve",
+    "test": "node --test && node bin/prototype.js verify --demo",
+    "test:browser": "node --test tools/browser-regression.js",
+    "test:package": "node tools/package-smoke.js",
+    "release:package": "node tools/package-smoke.js --release"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.3",
+    "parse5": "7.3.0"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  },
+  "license": "MIT"
+}

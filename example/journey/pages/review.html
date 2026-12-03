@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>核对报名</title>
+<link rel="stylesheet" href="/_prototype/ui.css">
+<link rel="stylesheet" href="../assets/journey.css">
+<script defer src="/_prototype/drawer.js"></script>
+<script defer src="../assets/journey.js"></script>
+<main class="journey" data-step="review">
+  <header>
+    <h1>核对报名</h1>
+    <div data-prototype-tools></div>
+  </header>
+  <section data-draft hidden data-interaction-id="review-summary">
+    <dl>
+      <dt>演示姓名</dt><dd data-name></dd>
+      <dt>报名选择</dt><dd data-attendance></dd>
+    </dl>
+    <p data-branch></p>
+    <a href="./start.html" data-interaction-id="change-registration">返回修改</a>
+    <button type="button" data-confirm data-interaction-id="confirm-registration">确认提交</button>
+  </section>
+  <p data-empty>请先<a href="./start.html">填写报名</a>。</p>
+</main>
+</html>
